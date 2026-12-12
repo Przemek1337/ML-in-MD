@@ -5,20 +5,24 @@ zdjęć tej samej zmiany między train / val / test). Plan projektu: `plan_proje
 
 ## Instalacja
 
+Środowisko jest zablokowane w `uv.lock`: Python 3.12, torch 2.11 + CUDA 12.8 (koła PyTorcha `cu128`,
+pod sterownik serwera 570 / CUDA 12.8).
+
 ```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121   # wersja CUDA maszyny
-pip install -r requirements.txt                                                     # pakiet dermamnist + notatniki
+curl -LsSf https://astral.sh/uv/install.sh | sh   # jeśli nie ma uv
+uv sync --locked                                  # trening (sam pobierze Pythona 3.12, jeśli go nie ma)
+uv sync --locked --group notebooks                # + notatniki (matplotlib, jupyter, ...)
 ```
 
-Wymagane: Python ≥ 3.9, torch ≥ 2.1, torchvision ≥ 0.16.
+Zmiana zależności: edycja `pyproject.toml`, potem `uv lock` i commit `uv.lock`.
 
 ## Uruchomienie
 
 ```bash
-python scripts/prepare_data.py                                  # opcjonalnie: pobranie i przygotowanie danych
-python scripts/run.py configs/experiments/e1_baseline.yaml      # jeden eksperyment
-python scripts/run.py --all                                     # wszystkie eksperymenty
-python scripts/run.py configs/experiments/e1_baseline.yaml \
+uv run scripts/prepare_data.py                                  # opcjonalnie: pobranie i przygotowanie danych
+uv run scripts/run.py configs/experiments/e1_baseline.yaml      # jeden eksperyment
+uv run scripts/run.py --all                                     # wszystkie eksperymenty
+uv run scripts/run.py configs/experiments/e1_baseline.yaml \
     --set train.epochs=1 models=[resnet18] seeds=[0]            # szybki test
 ```
 
@@ -29,7 +33,7 @@ Na Windowsie ustaw `--set data.num_workers=0`.
 Zbiór testowy - tylko raz, na końcu, dla wybranych przebiegów:
 
 ```bash
-python scripts/evaluate_test.py runs/e1_baseline/convnext_tiny_seed0 ...
+uv run scripts/evaluate_test.py runs/e1_baseline/convnext_tiny_seed0 ...
 ```
 
 ## Struktura

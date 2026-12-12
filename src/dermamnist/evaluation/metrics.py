@@ -13,7 +13,7 @@ MALIGNANT_IDS = [CLASSES.index(c) for c in MALIGNANT]
 def compute_metrics(y_true: np.ndarray, probs: np.ndarray) -> dict[str, float]:
     labels = list(range(len(CLASSES)))
     y_pred = probs.argmax(1)
-    precision, recall, _, _ = precision_recall_fscore_support(y_true, y_pred, labels=labels, zero_division=0)
+    precision, recall, _, _ = precision_recall_fscore_support(y_true, y_pred, labels=labels, average=None, zero_division=0)
     m = {
         "macro_f1": f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0),
         "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
@@ -40,7 +40,7 @@ def metrics_by_source(y_true: np.ndarray, probs: np.ndarray, sources: np.ndarray
     for s in np.unique(sources):
         y, pred = y_true[sources == s], probs[sources == s].argmax(1)
         present = np.unique(y).tolist()
-        recall = precision_recall_fscore_support(y, pred, labels=list(range(len(CLASSES))), zero_division=0)[1]
+        recall = precision_recall_fscore_support(y, pred, labels=list(range(len(CLASSES))), average=None, zero_division=0)[1]
         out[s] = {"n": int(len(y)), "accuracy": float(accuracy_score(y, pred)),
                   "macro_f1_present": float(f1_score(y, pred, labels=present, average="macro", zero_division=0)),
                   **{f"recall_{c}": float(recall[i]) if i in present else float("nan") for i, c in enumerate(CLASSES)}}
