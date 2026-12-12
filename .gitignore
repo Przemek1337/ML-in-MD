@@ -1,5 +1,5 @@
-data/
-runs/
+/data/
+/runs/
 .idea/
 figures
 __pycache__/
