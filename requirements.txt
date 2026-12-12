@@ -1,18 +1,14 @@
---extra-index-url https://download.pytorch.org/whl/cu121
-torch==2.5.1
-torchvision==0.20.1
+# 1) torch + torchvision pod CUDA danej maszyny (https://pytorch.org/get-started/locally/), np.:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#    wymagane: torch>=2.1, torchvision>=0.16
+# 2) pip install -r requirements.txt
 
-medmnist==3.0.2
+-e .
 
-numpy==1.26.4
-pandas==2.3.3
-scipy==1.13.1
-scikit-learn==1.6.1
-scikit-image==0.24.0
-matplotlib==3.9.4
-Pillow==11.3.0
-tqdm==4.67.3
-
-ipykernel==6.31.0
-notebook==7.5.6
-nbconvert==7.17.1
+# notatniki (EDA, analiza wyników)
+matplotlib>=3.8
+scipy>=1.11
+scikit-image>=0.22
+medmnist>=3.0
+ipykernel
+notebook
