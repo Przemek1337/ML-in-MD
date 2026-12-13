@@ -16,6 +16,7 @@ dependencies = [
     "Pillow>=10.0",
     "PyYAML>=6.0",
     "tqdm>=4.60",
+    "pydantic>=2.7",
 ]
 
 [dependency-groups]
@@ -34,7 +35,6 @@ where = ["src"]
 [tool.setuptools.package-data]
 dermamnist = ["data/*.csv"]
 
-# torch i torchvision z kół PyTorcha pod CUDA 12.8 (serwer: sterownik 570, CUDA 12.8)
 [tool.uv]
 environments = ["sys_platform == 'linux'", "sys_platform == 'win32'"]
 

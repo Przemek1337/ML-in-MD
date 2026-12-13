@@ -1,85 +1,71 @@
-"""Config eksperymentu: base.yaml <- plik eksperymentu <- nadpisania z linii poleceń.
-
-Wartości domyślne są tylko w configs/base.yaml; dataclassy niżej pilnują, żeby
-w YAML-u nie było literówek (nieznany klucz = błąd) i dają podpowiedzi w IDE.
-"""
-from __future__ import annotations
-
 import copy
-from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Literal
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from dermamnist.models import HEADS
 
 
-@dataclass
-class DataConfig:
-    root: str
-    size: int
-    variant: str
-    norm: str
-    num_workers: int
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
-@dataclass
-class AugmentConfig:
-    crop_scale: list
-    crop_ratio: list
-    brightness: float
-    contrast: float
-    saturation: float
+class DataConfig(StrictModel):
+    root: Path
+    size: int = Field(gt=0)
+    variant: Literal["raw", "shades_of_gray"]
+    norm: Literal["imagenet", "dataset"]
+    num_workers: int = Field(ge=0)
 
 
-@dataclass
-class TrainConfig:
+class AugmentConfig(StrictModel):
+    crop_scale: tuple[float, float]
+    crop_ratio: tuple[float, float]
+    brightness: float = Field(ge=0)
+    contrast: float = Field(ge=0)
+    saturation: float = Field(ge=0)
+
+
+class TrainConfig(StrictModel):
     pretrained: bool
-    epochs: int
-    batch_size: int
-    lr_head: float
-    lr_backbone: float
-    weight_decay: float
-    warmup_epochs: int
-    patience: int
-    select_metric: str
-    imbalance: str
+    epochs: int = Field(gt=0)
+    batch_size: int = Field(gt=0)
+    lr_head: float = Field(gt=0)
+    lr_backbone: float = Field(gt=0)
+    weight_decay: float = Field(ge=0)
+    warmup_epochs: int = Field(ge=0)
+    patience: int = Field(gt=0)
+    select_metric: Literal["macro_f1", "balanced_accuracy", "accuracy", "auc"]
+    imbalance: Literal["weighted_loss", "sampler", "focal", "none"]
     amp: bool
 
 
-@dataclass
-class Config:
+class Config(StrictModel):
     name: str
-    models: list
-    seeds: list
+    models: list[str] = Field(min_length=1)
+    seeds: list[int] = Field(min_length=1)
     data: DataConfig
     augment: AugmentConfig
     train: TrainConfig
-    output_dir: str
-    results_csv: str
+    output_dir: Path
+    results_csv: Path
 
-    def to_dict(self) -> dict:
-        return asdict(self)
-
-
-SECTIONS = {"data": DataConfig, "augment": AugmentConfig, "train": TrainConfig}
+    @field_validator("models")
+    @classmethod
+    def known_models(cls, models: list[str]) -> list[str]:
+        unknown = sorted(set(models) - set(HEADS))
+        if unknown:
+            raise ValueError(f"nieznane modele {unknown}; dostępne: {', '.join(HEADS)}")
+        return models
 
 
 def load_config(path: str | Path, overrides: Iterable[str] = ()) -> Config:
-    """Wczytuje eksperyment (razem z jego `base`) i nakłada nadpisania 'klucz.podklucz=wartość'."""
     raw = _read_with_base(Path(path))
     for item in overrides:
         _apply_override(raw, item)
-    return config_from_dict(raw)
-
-
-def config_from_dict(raw: dict) -> Config:
-    raw = copy.deepcopy(raw)
-    try:
-        for key, cls in SECTIONS.items():
-            raw[key] = cls(**raw[key])
-        return Config(**raw)
-    except TypeError as e:
-        raise ValueError(f"błędny config: {e}") from None
+    return Config.model_validate(raw)
 
 
 def _read_with_base(path: Path) -> dict:
@@ -101,16 +87,11 @@ def _merge(base: dict, update: dict) -> dict:
 
 
 def _apply_override(raw: dict, item: str) -> None:
-    """'train.epochs=2' albo 'models=[resnet18]' - wartość parsowana jak YAML."""
     key, sep, value = item.partition("=")
     if not sep:
         raise ValueError(f"nadpisanie {item!r} musi mieć postać klucz=wartość")
     *parents, leaf = key.split(".")
     node = raw
     for part in parents:
-        if part not in node:
-            raise ValueError(f"nieznany klucz {key!r}")
-        node = node[part]
-    if leaf not in node:
-        raise ValueError(f"nieznany klucz {key!r}")
+        node = node.setdefault(part, {})
     node[leaf] = yaml.safe_load(value)

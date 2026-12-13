@@ -1,13 +1,3 @@
-"""Pobiera dane i tworzy pliki podziału dla wszystkich wariantów użytych w eksperymentach.
-
-Runner robi to sam przy pierwszym użyciu; ten skrypt przydaje się, żeby przygotować dane
-na serwerze przed zajęciem GPU.
-
-    python scripts/prepare_data.py            # warianty i rozmiary z configs/experiments
-    python scripts/prepare_data.py --force    # utwórz od nowa
-"""
-from __future__ import annotations
-
 import argparse
 from pathlib import Path
 
@@ -16,7 +6,7 @@ from dermamnist.data.dataset import prepare_split
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 

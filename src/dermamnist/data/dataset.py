@@ -1,17 +1,9 @@
-"""Podział po zmianach skórnych: przygotowanie pliku .npz i wczytanie go do treningu.
-
-Podział (split_new) pochodzi z 02_eda_dermamnist_c.ipynb i jest zapisany w repo
-(dermamnist_c_lesion_split.csv obok tego pliku), więc na każdej maszynie wychodzi identyczny.
-Wiersz i tego CSV odpowiada i-temu obrazowi w złączonych train+val+test z pliku Zenodo.
-"""
-from __future__ import annotations
-
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
+from pydantic import BaseModel, ConfigDict
 from torch.utils.data import Dataset
 
 from dermamnist import CLASSES
@@ -22,11 +14,12 @@ SPLITS = ("train", "val", "test")
 SPLIT_CSV = Path(__file__).with_name("dermamnist_c_lesion_split.csv")
 
 
-@dataclass
-class SplitData:
-    images: np.ndarray   # uint8 (N, H, W, 3)
-    labels: np.ndarray   # int64 (N,)
-    sources: np.ndarray  # str (N,) - kolumna `dataset` z HAM10000, do metryk per źródło
+class SplitData(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)
+
+    images: np.ndarray
+    labels: np.ndarray
+    sources: np.ndarray
 
 
 def prepared_path(root: str | Path, variant: str, size: int) -> Path:
@@ -34,9 +27,6 @@ def prepared_path(root: str | Path, variant: str, size: int) -> Path:
 
 
 def prepare_split(root: str | Path, variant: str = "raw", size: int = 224, force: bool = False) -> Path:
-    """Tworzy (jeśli trzeba) plik z podziałem po lesion_id w danym wariancie i rozmiarze; pobiera dane z Zenodo."""
-    if variant not in VARIANTS:
-        raise ValueError(f"nieznany wariant {variant!r}; dozwolone: {', '.join(VARIANTS)}")
     out = prepared_path(root, variant, size)
     if out.exists() and not force:
         return out
@@ -49,7 +39,7 @@ def prepare_split(root: str | Path, variant: str = "raw", size: int = 224, force
         labels = np.concatenate([z[f"{s}_labels"].ravel() for s in SPLITS]).astype(np.int64)
     expected = meta["dx"].map({c: i for i, c in enumerate(CLASSES)}).to_numpy()
     if len(labels) != len(meta) or not (labels == expected).all():
-        raise RuntimeError(f"{raw} nie zgadza się z {SPLIT_CSV.name} - plik z Zenodo jest inny niż oczekiwany")
+        raise RuntimeError(f"{raw} nie zgadza się z {SPLIT_CSV.name}")
 
     images = VARIANTS[variant](images)
     if size != images.shape[1]:
@@ -70,9 +60,10 @@ def prepare_split(root: str | Path, variant: str = "raw", size: int = 224, force
     return out
 
 
-def load_splits(path: str | Path, splits: tuple = SPLITS) -> dict[str, SplitData]:
+def load_splits(path: str | Path, splits: tuple[str, ...] = SPLITS) -> dict[str, SplitData]:
     with np.load(path) as z:
-        return {s: SplitData(z[f"{s}_images"], z[f"{s}_labels"], z[f"{s}_sources"]) for s in splits}
+        return {s: SplitData(images=z[f"{s}_images"], labels=z[f"{s}_labels"], sources=z[f"{s}_sources"])
+                for s in splits}
 
 
 class DermaDataset(Dataset):

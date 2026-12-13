@@ -1,13 +1,11 @@
-# Domyślne ustawienia wszystkich eksperymentów. Eksperyment nadpisuje tylko to, co zmienia.
-
 data:
-  root: data              # tu trafiają pobrane i przygotowane pliki
+  root: data
   size: 224
-  variant: raw            # raw | shades_of_gray
-  norm: imagenet          # imagenet | dataset
+  variant: raw
+  norm: imagenet
   num_workers: 4
 
-augment:                  # tylko zbiór treningowy
+augment:
   crop_scale: [0.8, 1.0]
   crop_ratio: [0.9, 1.1]
   brightness: 0.1
@@ -22,9 +20,9 @@ train:
   lr_backbone: 1.0e-4
   weight_decay: 1.0e-4
   warmup_epochs: 2
-  patience: 8             # early stopping: epoki bez poprawy select_metric na val
+  patience: 8
   select_metric: macro_f1
-  imbalance: weighted_loss  # weighted_loss | sampler | focal | none
+  imbalance: weighted_loss
   amp: true
 
 seeds: [0, 1, 2]

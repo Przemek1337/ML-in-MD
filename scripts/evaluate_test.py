@@ -1,13 +1,3 @@
-"""Ocena na zbiorze testowym - raz, na końcu projektu, tylko dla wybranych przebiegów.
-
-    python scripts/evaluate_test.py runs/e1_baseline/convnext_tiny_seed0 runs/e1_baseline/convnext_tiny_seed1 ...
-
-Po wynikach testu nic już nie stroimy - inaczej test przestaje być niezależny.
-Zapisuje w katalogu przebiegu test_metrics.json, test_by_source.csv i test_predictions.npz,
-a wiersz do results/test_results.csv.
-"""
-from __future__ import annotations
-
 import argparse
 import json
 from pathlib import Path
@@ -18,7 +8,7 @@ import torch
 import yaml
 
 from dermamnist import NUM_CLASSES
-from dermamnist.config import config_from_dict
+from dermamnist.config import Config
 from dermamnist.data.dataset import load_splits, prepare_split
 from dermamnist.evaluation.metrics import compute_metrics, metrics_by_source
 from dermamnist.models import build_model
@@ -29,7 +19,7 @@ TEST_CSV = Path("results/test_results.csv")
 
 
 def evaluate_run(run_dir: Path) -> dict:
-    cfg = config_from_dict(yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8")))
+    cfg = Config.model_validate(yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8")))
     ckpt = torch.load(run_dir / "best.pt", map_location="cpu")
     device = get_device()
     model = build_model(ckpt["model"], NUM_CLASSES, pretrained=False)
@@ -51,7 +41,7 @@ def evaluate_run(run_dir: Path) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser()
     parser.add_argument("run_dirs", nargs="+", type=Path)
     args = parser.parse_args()
     for run_dir in args.run_dirs:

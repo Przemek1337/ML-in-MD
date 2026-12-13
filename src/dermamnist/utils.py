@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import random
 import subprocess
 from pathlib import Path
@@ -21,7 +19,6 @@ def get_device() -> torch.device:
 
 
 def upsert_row(csv_path: str | Path, row: dict, key: list[str]) -> None:
-    """Dopisuje wiersz do CSV; wiersz o tym samym kluczu (np. eksperyment, model, seed) zastępuje stary."""
     csv_path = Path(csv_path)
     new = pd.DataFrame([row])
     if csv_path.exists():
@@ -36,9 +33,9 @@ def upsert_row(csv_path: str | Path, row: dict, key: list[str]) -> None:
 
 
 def git_commit() -> str:
-    """Skrót bieżącego commita (z '-dirty', gdy są niezacommitowane zmiany); '' poza repo."""
     try:
-        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
                                capture_output=True, text=True, check=True).stdout.strip()
         return sha + ("-dirty" if dirty else "")

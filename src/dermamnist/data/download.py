@@ -1,6 +1,3 @@
-"""Pobieranie surowych danych DermaMNIST-C z Zenodo (Abhishek, Jain, Hamarneh, Sci Data 2025)."""
-from __future__ import annotations
-
 import urllib.request
 from pathlib import Path
 
@@ -11,7 +8,6 @@ RAW_NPZ = "dermamnist_corrected_224.npz"
 
 
 def download(name: str, dest_dir: str | Path) -> Path:
-    """Zwraca ścieżkę do pliku; pobiera go, jeśli go nie ma. Przerwane pobieranie nie zostawia uszkodzonego pliku."""
     dest = Path(dest_dir) / name
     if dest.exists():
         return dest
