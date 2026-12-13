@@ -1,9 +1,9 @@
 import argparse
 import os
 
-from dermamnist.config import load_experiment
-from dermamnist.data.split import prepare_split
-from dermamnist.paths import EXPERIMENTS_DIR, REPO_ROOT
+from dermamnist.config.loading.experiment_loader import load_experiment
+from dermamnist.data.acquisition.lesion_split_builder import prepare_split
+from dermamnist.project_paths import EXPERIMENTS_DIR, REPO_ROOT
 
 
 def main() -> None:
