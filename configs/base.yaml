@@ -28,3 +28,4 @@ train:
 seeds: [0, 1, 2]
 output_dir: runs
 results_csv: results/results.csv
+test_results_csv: results/test_results.csv

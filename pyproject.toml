@@ -32,9 +32,6 @@ notebooks = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-dermamnist = ["data/*.csv"]
-
 [tool.uv]
 environments = ["sys_platform == 'linux'", "sys_platform == 'win32'"]
 

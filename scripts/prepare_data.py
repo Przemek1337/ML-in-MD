@@ -1,8 +1,9 @@
 import argparse
-from pathlib import Path
+import os
 
-from dermamnist.config import load_config
-from dermamnist.data.dataset import prepare_split
+from dermamnist.config import load_experiment
+from dermamnist.data.split import prepare_split
+from dermamnist.paths import EXPERIMENTS_DIR, REPO_ROOT
 
 
 def main() -> None:
@@ -10,7 +11,8 @@ def main() -> None:
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
-    configs = [load_config(p) for p in sorted(Path("configs/experiments").glob("*.yaml"))]
+    os.chdir(REPO_ROOT)
+    configs = [load_experiment(p) for p in sorted(EXPERIMENTS_DIR.glob("*.yaml"))]
     for root, variant, size in sorted({(c.data.root, c.data.variant, c.data.size) for c in configs}):
         print(prepare_split(root, variant, size, force=args.force))
 

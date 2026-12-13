@@ -39,19 +39,28 @@ uv run scripts/evaluate_test.py runs/e1_baseline/convnext_tiny_seed0 ...
 ## Struktura
 
 ```
-configs/base.yaml              domyślne ustawienia
-configs/experiments/*.yaml     eksperymenty - tylko różnice względem base
-src/dermamnist/
-  config.py                    wczytanie i walidacja configu
-  data/                        pobieranie, podział po lesion_id, preprocessing, augmentacje
-  models/                      modele z torchvision (nowy model = jedna linijka w HEADS)
-  training/                    pętla treningowa, straty, sampler
-  evaluation/                  metryki
+configs/
+  base.yaml                    domyślne ustawienia eksperymentu
+  dataset.yaml                 źródło danych (Zenodo), klasy, statystyki normalizacji
+  models.yaml                  modele z torchvision i ich warstwa wyjściowa
+  experiments/*.yaml           eksperymenty - tylko różnice względem base
+splits/                        podział po lesion_id (CSV z 02_eda_dermamnist_c.ipynb)
 scripts/                       run.py, prepare_data.py, evaluate_test.py
+src/dermamnist/
+  paths.py                     katalog repo i configów
+  config/                      modele Pydantic configów i wczytywanie YAML
+  data/                        pobieranie, podział, preprocessing, augmentacje, DataLoadery
+  models/                      budowa modelu, grupy parametrów dla optymalizatora
+  training/                    fit, pętla epoki, straty, scheduler, zapis wyników przebiegu
+  evaluation/                  metryki
+  utils/                       seed, CSV z wynikami, commit gita
 runs/<eksperyment>/<model>_seed<k>/   config, historia, wagi, predykcje val (poza gitem)
-results/results.csv            jeden wiersz na przebieg (metryki val)
+results/                       results.csv (val) i test_results.csv
 eda/                           notatniki EDA
 ```
+
+Nowy model = linijka w `configs/models.yaml`; nowy eksperyment = plik w `configs/experiments/`.
+Skrypty można uruchamiać z dowolnego katalogu - ścieżki są liczone od katalogu repo.
 
 ## Eksperymenty
 

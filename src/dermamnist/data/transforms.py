@@ -1,12 +1,7 @@
 import torch
 from torchvision.transforms import v2
 
-from dermamnist.config import AugmentConfig
-
-NORM_STATS = {
-    "imagenet": ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
-    "dataset": ((0.7644, 0.5468, 0.5715), (0.1402, 0.1523, 0.1694)),
-}
+from dermamnist.config import AugmentConfig, dataset_settings
 
 
 class RandomRot90:
@@ -15,7 +10,7 @@ class RandomRot90:
 
 
 def build_transforms(train: bool, size: int, norm: str, aug: AugmentConfig) -> v2.Compose:
-    mean, std = NORM_STATS[norm]
+    stats = dataset_settings().normalization[norm]
     ops = [v2.ToImage()]
     if train:
         ops += [
@@ -27,5 +22,5 @@ def build_transforms(train: bool, size: int, norm: str, aug: AugmentConfig) -> v
         ]
     else:
         ops.append(v2.Resize((size, size), antialias=True))
-    ops += [v2.ToDtype(torch.float32, scale=True), v2.Normalize(mean, std)]
+    ops += [v2.ToDtype(torch.float32, scale=True), v2.Normalize(stats.mean, stats.std)]
     return v2.Compose(ops)

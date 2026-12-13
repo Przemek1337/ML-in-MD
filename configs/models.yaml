@@ -1,0 +1,5 @@
+heads:
+  resnet18: fc
+  efficientnet_b0: classifier.1
+  convnext_tiny: classifier.2
+  swin_t: head

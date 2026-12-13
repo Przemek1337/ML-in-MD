@@ -3,19 +3,19 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-ZENODO_URL = "https://zenodo.org/api/records/12739457/files/{}/content"
-RAW_NPZ = "dermamnist_corrected_224.npz"
+from dermamnist.config import dataset_settings
 
 
-def download(name: str, dest_dir: str | Path) -> Path:
-    dest = Path(dest_dir) / name
+def download_source(root: str | Path) -> Path:
+    source = dataset_settings().source
+    dest = Path(root) / source.dir / source.filename
     if dest.exists():
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
-    with urllib.request.urlopen(ZENODO_URL.format(name)) as response, open(tmp, "wb") as f:
+    with urllib.request.urlopen(source.download_url) as response, open(tmp, "wb") as f:
         total = int(response.headers.get("Content-Length", 0)) or None
-        with tqdm(total=total, unit="B", unit_scale=True, desc=f"pobieranie {name}") as bar:
+        with tqdm(total=total, unit="B", unit_scale=True, desc=f"pobieranie {source.filename}") as bar:
             while chunk := response.read(1 << 20):
                 f.write(chunk)
                 bar.update(len(chunk))

@@ -2,20 +2,13 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import WeightedRandomSampler
 
-from dermamnist import NUM_CLASSES
-
-
-def class_counts(labels: np.ndarray) -> np.ndarray:
-    counts = np.bincount(labels, minlength=NUM_CLASSES)
-    if (counts == 0).any():
-        raise ValueError(f"brak próbek klas {np.where(counts == 0)[0].tolist()}")
-    return counts
+from dermamnist.config import dataset_settings
+from dermamnist.data.sampling import class_counts
 
 
 def class_weights(labels: np.ndarray) -> torch.Tensor:
-    return torch.tensor(len(labels) / (NUM_CLASSES * class_counts(labels)), dtype=torch.float32)
+    return torch.tensor(len(labels) / (dataset_settings().num_classes * class_counts(labels)), dtype=torch.float32)
 
 
 class FocalLoss(nn.Module):
@@ -34,9 +27,3 @@ def build_criterion(imbalance: str, train_labels: np.ndarray) -> nn.Module:
     if imbalance == "focal":
         return FocalLoss()
     return nn.CrossEntropyLoss()
-
-
-def build_sampler(train_labels: np.ndarray, seed: int) -> WeightedRandomSampler:
-    weights = 1.0 / class_counts(train_labels)[train_labels]
-    return WeightedRandomSampler(torch.as_tensor(weights, dtype=torch.double), num_samples=len(train_labels),
-                                 replacement=True, generator=torch.Generator().manual_seed(seed))
