@@ -1,2 +1,7 @@
-data/
+/data/
+/runs/
 .idea/
+figures
+__pycache__/
+*.egg-info/
+.venv/

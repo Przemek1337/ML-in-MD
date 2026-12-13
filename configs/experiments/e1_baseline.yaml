@@ -1,0 +1,3 @@
+base: ../base.yaml
+name: e1_baseline
+models: [resnet18, efficientnet_b0, convnext_tiny, swin_t]

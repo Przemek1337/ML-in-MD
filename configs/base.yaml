@@ -1,0 +1,31 @@
+data:
+  root: data
+  size: 224
+  variant: raw
+  norm: imagenet
+  num_workers: 4
+
+augment:
+  crop_scale: [0.8, 1.0]
+  crop_ratio: [0.9, 1.1]
+  brightness: 0.1
+  contrast: 0.1
+  saturation: 0.05
+
+train:
+  pretrained: true
+  epochs: 40
+  batch_size: 64
+  lr_head: 1.0e-3
+  lr_backbone: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 2
+  patience: 8
+  select_metric: macro_f1
+  imbalance: weighted_loss
+  amp: true
+
+seeds: [0, 1, 2]
+output_dir: runs
+results_csv: results/results.csv
+test_results_csv: results/test_results.csv

@@ -1,0 +1,5 @@
+base: ../base.yaml
+name: e4_shades_of_gray
+models: [convnext_tiny]
+data:
+  variant: shades_of_gray
